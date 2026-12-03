@@ -1,9 +1,9 @@
 ---
 - name: Install Docker for the selected Malcolm account
   ansible.builtin.include_role:
-    name: dotknewt.linux_install_docker
+    name: dotknewt.ludus_docker
   vars:
-    ludus_install_docker_user: "{{ ludus_install_malcolm_user }}"
+    ludus_docker_user: "{{ ludus_malcolm_user }}"
 
 - name: Install Malcolm host prerequisites
   ansible.builtin.apt:

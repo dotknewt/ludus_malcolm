@@ -31,7 +31,7 @@ python3 -m venv "$MALCOLM_TEST_ROOT/venv"
 "$MALCOLM_TEST_ROOT/venv/bin/ansible-galaxy" collection install --requirements-file tests/requirements.yml --collections-path "$MALCOLM_TEST_ROOT/collections"
 mkdir -p .tmp/roles
 "$MALCOLM_TEST_ROOT/venv/bin/ansible-galaxy" role install -r meta/requirements.yml -p .tmp/roles
-ln -sfn "$PWD" .tmp/roles/dotknewt.ludus_install_malcolm
+ln -sfn "$PWD" .tmp/roles/dotknewt.ludus_malcolm
 export MALCOLM_TEST_VENV="$MALCOLM_TEST_ROOT/venv"
 export ANSIBLE_PLAYBOOK="$MALCOLM_TEST_VENV/bin/ansible-playbook"
 export ANSIBLE_COLLECTIONS_PATH="$MALCOLM_TEST_ROOT/collections"
@@ -63,9 +63,9 @@ Lint the complete production role:
 "$MALCOLM_TEST_VENV/bin/ansible-lint" -x 'var-naming,yaml[line-length]' .
 ```
 
-`var-naming` is excluded because the role passes `ludus_install_docker_user`
+`var-naming` is excluded because the role passes `ludus_docker_user`
 to its Docker setup interface, which intentionally lacks the
-`linux_install_docker_` role prefix.
+`ludus_docker_` role prefix.
 `yaml[line-length]` is excluded only in ansible-lint because exact commits,
 schemas, argv, and validation expressions are clearer intact. Standalone
 yamllint applies the repository's explicit policy, which disables only line

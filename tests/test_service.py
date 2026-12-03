@@ -65,10 +65,10 @@ def test_role_orchestration_and_service_unit_contract() -> None:
         "RemainAfterExit=yes",
         "After=network-online.target docker.service",
         "Requires=docker.service",
-        "WorkingDirectory={{ ludus_install_malcolm_install_dir }}",
-        "User={{ ludus_install_malcolm_user }}",
-        "Group={{ _ludus_install_malcolm_gid }}",
-        "{{ ludus_install_malcolm_venv_dir }}/bin/python",
+        "WorkingDirectory={{ ludus_malcolm_install_dir }}",
+        "User={{ ludus_malcolm_user }}",
+        "Group={{ _ludus_malcolm_gid }}",
+        "{{ ludus_malcolm_venv_dir }}/bin/python",
         "--start true --quiet true",
         "--stop true --quiet true",
     ):
@@ -113,8 +113,8 @@ def test_health_poll_retries_starting_until_healthy(tmp_path: Path) -> None:
         tmp_path,
         [SERVICE_HEALTH],
         variables={
-            "ludus_install_malcolm_readiness_timeout_seconds": 3,
-            "ludus_install_malcolm_health_poll_interval_seconds": 1,
+            "ludus_malcolm_readiness_timeout_seconds": 3,
+            "ludus_malcolm_health_poll_interval_seconds": 1,
         },
         environment={
             "PATH": f"{fake_bin}:/usr/bin:/bin",
@@ -136,8 +136,8 @@ def test_health_poll_shares_timeout_and_reports_exited_and_missing_services(tmp_
         tmp_path,
         [SERVICE_HEALTH],
         variables={
-            "ludus_install_malcolm_readiness_timeout_seconds": 2,
-            "ludus_install_malcolm_health_poll_interval_seconds": 1,
+            "ludus_malcolm_readiness_timeout_seconds": 2,
+            "ludus_malcolm_health_poll_interval_seconds": 1,
         },
         environment={
             "PATH": f"{fake_bin}:/usr/bin:/bin",
@@ -178,10 +178,10 @@ def test_systemd_reload_and_restart_are_change_driven(tmp_path: Path) -> None:
     )
     systemctl.chmod(0o755)
     variables = {
-        "ludus_install_malcolm_systemd_unit_path": str(tmp_path / "malcolm.service"),
-        "_ludus_install_malcolm_service_template": str(ROLE_DIR / "templates" / "malcolm.service.j2"),
-        "_ludus_install_malcolm_service_unit_owner": str(os.getuid()),
-        "_ludus_install_malcolm_service_unit_group": str(os.getgid()),
+        "ludus_malcolm_systemd_unit_path": str(tmp_path / "malcolm.service"),
+        "_ludus_malcolm_service_template": str(ROLE_DIR / "templates" / "malcolm.service.j2"),
+        "_ludus_malcolm_service_unit_owner": str(os.getuid()),
+        "_ludus_malcolm_service_unit_group": str(os.getgid()),
     }
     environment = {
         "PATH": f"{fake_bin}:/usr/bin:/bin",
@@ -206,7 +206,7 @@ def test_systemd_reload_and_restart_are_change_driven(tmp_path: Path) -> None:
     changed = run_tasks(
         tmp_path,
         [SERVICE_LIFECYCLE],
-        variables={**variables, "ludus_install_malcolm_start_timeout_seconds": 1799},
+        variables={**variables, "ludus_malcolm_start_timeout_seconds": 1799},
         environment=environment,
         production_handler=True,
     )

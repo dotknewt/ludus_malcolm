@@ -61,8 +61,8 @@ def test_fresh_upstream_scaffold_initializes_credentials_and_reruns_without_rota
 def test_documented_machine_credential_is_applied_and_converges(tmp_path: Path) -> None:
     source = make_source(tmp_path)
     variables = {
-        "ludus_install_malcolm_admin_username": "debian",
-        "ludus_install_malcolm_admin_password": "debian",
+        "ludus_malcolm_admin_username": "debian",
+        "ludus_malcolm_admin_password": "debian",
     }
 
     first = run_tasks(tmp_path, [CONFIGURE, AUTHENTICATION], variables=variables)
@@ -199,13 +199,13 @@ def test_failed_final_secret_persistence_leaves_no_marker_and_rerun_resumes(tmp_
     marker = evidence / "config__netbox-secret.env"
     variables = {
         "item": {"file": "netbox-secret.env"},
-        "_ludus_install_malcolm_secret_file": str(netbox),
-        "_ludus_install_malcolm_secret_key": "SUPERUSER_API_TOKEN",
-        "_ludus_install_malcolm_secret_length": 40,
-        "_ludus_install_malcolm_secret_alphabet": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_",
-        "_ludus_install_malcolm_secret_pattern": "^[A-Za-z0-9_]{40,}$",
-        "_ludus_install_malcolm_secret_finalize_file": True,
-        "_ludus_install_malcolm_secret_evidence": str(marker),
+        "_ludus_malcolm_secret_file": str(netbox),
+        "_ludus_malcolm_secret_key": "SUPERUSER_API_TOKEN",
+        "_ludus_malcolm_secret_length": 40,
+        "_ludus_malcolm_secret_alphabet": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_",
+        "_ludus_malcolm_secret_pattern": "^[A-Za-z0-9_]{40,}$",
+        "_ludus_malcolm_secret_finalize_file": True,
+        "_ludus_malcolm_secret_evidence": str(marker),
     }
     (source / "config").chmod(0o500)
 
@@ -258,8 +258,8 @@ def test_admin_change_preserves_secondary_htpasswd_principal(tmp_path: Path) -> 
         tmp_path,
         [CONFIGURE, AUTHENTICATION],
         variables={
-            "ludus_install_malcolm_admin_username": "newadmin",
-            "ludus_install_malcolm_admin_password": "test-password-two",
+            "ludus_malcolm_admin_username": "newadmin",
+            "ludus_malcolm_admin_password": "test-password-two",
         },
     )
 
@@ -288,7 +288,7 @@ def test_invalid_established_secret_fails_without_rotation(tmp_path: Path) -> No
 
 def test_valid_forwarding_ca_is_retained_while_missing_leaf_is_repaired(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     ca = source / "logstash" / "certs" / "ca.crt"
@@ -305,7 +305,7 @@ def test_valid_forwarding_ca_is_retained_while_missing_leaf_is_repaired(tmp_path
 
 def test_established_ca_without_private_key_fails_untouched(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     ca = source / "logstash" / "certs" / "ca.crt"
@@ -321,7 +321,7 @@ def test_established_ca_without_private_key_fails_untouched(tmp_path: Path) -> N
 
 def test_established_forwarding_ca_complete_loss_fails_without_rotation(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     initialized = run_tasks(tmp_path, [TLS], variables=variables)
     assert initialized.returncode == 0, initialized.stdout + initialized.stderr
     ca_paths = (
@@ -342,7 +342,7 @@ def test_established_forwarding_ca_complete_loss_fails_without_rotation(tmp_path
 
 def test_filebeat_trust_and_matching_key_recover_missing_primary_ca(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     logstash = source / "logstash" / "certs"
@@ -359,7 +359,7 @@ def test_filebeat_trust_and_matching_key_recover_missing_primary_ca(tmp_path: Pa
 
 def test_filebeat_trust_without_signing_key_fails_before_ca_mutation(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     logstash = source / "logstash" / "certs"
@@ -378,7 +378,7 @@ def test_filebeat_trust_without_signing_key_fails_before_ca_mutation(tmp_path: P
 
 def test_filebeat_trust_with_mismatched_signing_key_fails_untouched(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     logstash = source / "logstash" / "certs"
@@ -398,7 +398,7 @@ def test_filebeat_trust_with_mismatched_signing_key_fails_untouched(tmp_path: Pa
 
 def test_forwarding_leaves_are_reissued_under_retained_ca(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     retained_ca = source / "logstash" / "certs" / "ca.crt"
@@ -430,7 +430,7 @@ def test_forwarding_leaves_are_reissued_under_retained_ca(tmp_path: Path) -> Non
 
 def test_expired_web_leaf_is_renewed_with_retained_key_and_then_stable(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     certs = source / "nginx" / "certs"
@@ -465,7 +465,7 @@ def test_expired_web_leaf_is_renewed_with_retained_key_and_then_stable(tmp_path:
 
 def test_expired_forwarding_leaf_is_renewed_with_retained_key_and_ca(tmp_path: Path) -> None:
     source = make_source(tmp_path)
-    variables = {"ludus_install_malcolm_tls_dhparam_size": 512}
+    variables = {"ludus_malcolm_tls_dhparam_size": 512}
     first = run_tasks(tmp_path, [TLS], variables=variables)
     assert first.returncode == 0, first.stdout + first.stderr
     certs = source / "logstash" / "certs"

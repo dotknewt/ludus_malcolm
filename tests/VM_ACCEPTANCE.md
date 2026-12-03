@@ -24,7 +24,7 @@ checkout under its installed role name:
 ```bash
 mkdir -p .tmp/roles
 ansible-galaxy role install -r meta/requirements.yml -p .tmp/roles
-ln -sfn "$PWD" .tmp/roles/dotknewt.ludus_install_malcolm
+ln -sfn "$PWD" .tmp/roles/dotknewt.ludus_malcolm
 export ANSIBLE_ROLES_PATH="$PWD/.tmp/roles"
 ```
 

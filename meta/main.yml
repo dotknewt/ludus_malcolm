@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  role_name: ludus_install_malcolm
+  role_name: ludus_malcolm
   author: dotknewt
   description: Install and configure Malcolm on a Ludus Debian VM.
   license: AGPL-3.0-or-later

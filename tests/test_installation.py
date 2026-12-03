@@ -15,7 +15,7 @@ ROLE_DIR = Path(__file__).resolve().parents[1]
 PREFLIGHT = ROLE_DIR / "tasks" / "preflight.yml"
 INSTALL = ROLE_DIR / "tasks" / "install.yml"
 DEFAULTS = ROLE_DIR / "defaults" / "main.yml"
-DOCKER_ROLE = ROLE_DIR.parent / "linux_install_docker"
+DOCKER_ROLE = ROLE_DIR.parent / "ludus_docker"
 ANSIBLE_PLAYBOOK = Path(os.environ.get("ANSIBLE_PLAYBOOK", "ansible-playbook"))
 DEFAULT_VALUES = yaml.safe_load(DEFAULTS.read_text(encoding="utf-8"))
 
@@ -83,9 +83,9 @@ def run_preflight(
                 "ansible_architecture": "x86_64",
                 "ansible_interfaces": ["eth0", "lo"],
                 "ansible_default_ipv4": {"interface": "eth0"},
-                "ludus_install_malcolm_user": getpass.getuser(),
-                "ludus_install_malcolm_install_dir": str(tmp_path / "Malcolm"),
-                "ludus_install_malcolm_admin_password": "test-only-password",
+                "ludus_malcolm_user": getpass.getuser(),
+                "ludus_malcolm_install_dir": str(tmp_path / "Malcolm"),
+                "ludus_malcolm_admin_password": "test-only-password",
                 **(facts or {}),
                 **(variables or {}),
             },
@@ -129,9 +129,9 @@ def run_installation(tmp_path: Path) -> subprocess.CompletedProcess[str]:
                 "ansible_architecture": "x86_64",
                 "ansible_interfaces": ["eth0", "lo"],
                 "ansible_default_ipv4": {"interface": "eth0"},
-                "ludus_install_malcolm_user": getpass.getuser(),
-                "ludus_install_malcolm_install_dir": str(tmp_path / "Malcolm"),
-                "ludus_install_malcolm_admin_password": "test-only-password",
+                "ludus_malcolm_user": getpass.getuser(),
+                "ludus_malcolm_install_dir": str(tmp_path / "Malcolm"),
+                "ludus_malcolm_admin_password": "test-only-password",
             },
             "tasks": [
                 {"name": "Run production preflight", "include_tasks": str(PREFLIGHT)},
@@ -178,12 +178,12 @@ def test_supported_debian_reaches_source_inspection(tmp_path: Path, debian_relea
     [
         ({"ansible_distribution": "Ubuntu"}, {}, "Debian 12 or 13"),
         ({"ansible_architecture": "aarch64"}, {}, "amd64"),
-        ({}, {"ludus_install_malcolm_admin_password": ""}, "admin password"),
+        ({}, {"ludus_malcolm_admin_password": ""}, "admin password"),
         (
             {},
             {
-                "ludus_install_malcolm_version": "main",
-                "ludus_install_malcolm_commit": "deadbeef",
+                "ludus_malcolm_version": "main",
+                "ludus_malcolm_commit": "deadbeef",
             },
             "v26.08.0",
         ),
@@ -212,8 +212,8 @@ def test_missing_capture_interface_is_rejected(tmp_path: Path) -> None:
     result = run_preflight(
         tmp_path,
         variables={
-            "ludus_install_malcolm_capture_enabled": True,
-            "ludus_install_malcolm_capture_interface": "enp99s0",
+            "ludus_malcolm_capture_enabled": True,
+            "ludus_malcolm_capture_interface": "enp99s0",
         },
     )
 
@@ -471,8 +471,8 @@ def test_clean_partial_at_wrong_head_is_rejected_without_mutation(tmp_path: Path
 def test_rejected_malcolm_input_precedes_docker_role_mutation(tmp_path: Path) -> None:
     roles = tmp_path / "roles"
     roles.mkdir()
-    (roles / "ludus_install_malcolm").symlink_to(ROLE_DIR, target_is_directory=True)
-    fake_docker = roles / "dotknewt.linux_install_docker" / "tasks"
+    (roles / "ludus_malcolm").symlink_to(ROLE_DIR, target_is_directory=True)
+    fake_docker = roles / "dotknewt.ludus_docker" / "tasks"
     fake_docker.mkdir(parents=True)
     sentinel = tmp_path / "docker-role-ran"
     (fake_docker / "main.yml").write_text(
@@ -507,11 +507,11 @@ def test_rejected_malcolm_input_precedes_docker_role_mutation(tmp_path: Path) ->
                         "ansible_architecture": "x86_64",
                         "ansible_interfaces": ["eth0", "lo"],
                         "ansible_default_ipv4": {"interface": "eth0"},
-                        "ludus_install_malcolm_user": getpass.getuser(),
-                        "ludus_install_malcolm_install_dir": str(tmp_path / "Malcolm"),
-                        "ludus_install_malcolm_admin_password": "",
+                        "ludus_malcolm_user": getpass.getuser(),
+                        "ludus_malcolm_install_dir": str(tmp_path / "Malcolm"),
+                        "ludus_malcolm_admin_password": "",
                     },
-                    "roles": ["ludus_install_malcolm"],
+                    "roles": ["ludus_malcolm"],
                 }
             ],
             sort_keys=False,
@@ -549,14 +549,14 @@ def test_malcolm_keeps_fetch_only_docker_dependency_and_include_contract() -> No
     assert meta["dependencies"] == []
     assert packages[0] == {
         "name": "Install Docker for the selected Malcolm account",
-        "ansible.builtin.include_role": {"name": "dotknewt.linux_install_docker"},
-        "vars": {"ludus_install_docker_user": "{{ ludus_install_malcolm_user }}"},
+        "ansible.builtin.include_role": {"name": "dotknewt.ludus_docker"},
+        "vars": {"ludus_docker_user": "{{ ludus_malcolm_user }}"},
     }
 
 
 @pytest.mark.skipif(
     not DOCKER_ROLE.is_dir(),
-    reason="sibling linux_install_docker role is not present",
+    reason="sibling ludus_docker role is not present",
 )
 def test_docker_role_is_reused_after_preflight_for_selected_account() -> None:
     defaults = yaml.safe_load((DOCKER_ROLE / "defaults" / "main.yml").read_text(encoding="utf-8"))
@@ -564,9 +564,9 @@ def test_docker_role_is_reused_after_preflight_for_selected_account() -> None:
     user_task = next(task for task in tasks if "ansible.builtin.user" in task)
     user_args = user_task["ansible.builtin.user"]
 
-    assert defaults["ludus_install_docker_user"] == "debian"
+    assert defaults["ludus_docker_user"] == "debian"
     assert user_args == {
-        "name": "{{ ludus_install_docker_user }}",
+        "name": "{{ ludus_docker_user }}",
         "groups": ["docker"],
         "append": True,
     }

@@ -80,10 +80,10 @@ def test_configuration_reapplies_changed_capture_inputs(tmp_path: Path) -> None:
         tmp_path,
         [CONFIGURE],
         variables={
-            "ludus_install_malcolm_capture_enabled": True,
-            "ludus_install_malcolm_capture_filter": "tcp port 443",
-            "ludus_install_malcolm_capture_rotation_megabytes": 2048,
-            "ludus_install_malcolm_capture_rotation_minutes": 5,
+            "ludus_malcolm_capture_enabled": True,
+            "ludus_malcolm_capture_filter": "tcp port 443",
+            "ludus_malcolm_capture_rotation_megabytes": 2048,
+            "ludus_malcolm_capture_rotation_minutes": 5,
         },
     )
 
@@ -111,7 +111,7 @@ def test_configuration_rejects_duplicate_managed_capture_assignment(tmp_path: Pa
     result = run_tasks(
         tmp_path,
         [CONFIGURE],
-        variables={"ludus_install_malcolm_capture_filter": "tcp port 443"},
+        variables={"ludus_malcolm_capture_filter": "tcp port 443"},
     )
 
     assert result.returncode != 0

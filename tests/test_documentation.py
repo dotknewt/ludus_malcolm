@@ -7,7 +7,7 @@ import yaml
 
 
 ROLE_DIR = Path(__file__).resolve().parents[1]
-PUBLIC_VARIABLE_PATTERN = re.compile(r"\bludus_install_malcolm_[a-zA-Z0-9_]+\b")
+PUBLIC_VARIABLE_PATTERN = re.compile(r"\bludus_malcolm_[a-zA-Z0-9_]+\b")
 
 
 def test_public_role_interface_is_declared_and_documented() -> None:
@@ -23,7 +23,7 @@ def test_public_role_interface_is_declared_and_documented() -> None:
 
     assert used_variables == set(defaults)
     assert all(f"`{name}`" in documented for name in defaults)
-    assert "`ludus_install_docker_user`" in documented
+    assert "`ludus_docker_user`" in documented
 
 
 def test_local_suite_has_no_machine_specific_scratch_paths() -> None:
