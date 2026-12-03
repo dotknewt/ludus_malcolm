@@ -13,10 +13,8 @@ Install and configure Malcolm on a Ludus Debian VM.
 roles:
   - name: dotknewt.ludus_malcolm
     src: https://github.com/dotknewt/ludus_malcolm
-    version: 2.0.0
   - name: dotknewt.ludus_docker
     src: https://github.com/dotknewt/ludus_docker
-    version: release-2
 collections:
   - name: ansible.posix
   - name: community.crypto
